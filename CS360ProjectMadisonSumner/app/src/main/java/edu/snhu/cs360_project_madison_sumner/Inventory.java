@@ -1,0 +1,186 @@
+package edu.snhu.cs360_project_madison_sumner;
+
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+public class Inventory extends AppCompatActivity {
+    private LinearLayout m_itemContainer;
+    private Button m_addButton;
+    public List<InventoryItem> m_inventoryList;
+
+    private DatabaseHelper m_databaseHelper;
+
+    private SmsHandler smsHandler;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_inventory);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+        //make database
+        m_databaseHelper = new DatabaseHelper(this);
+
+        m_itemContainer = findViewById(R.id.itemContainer);
+        m_addButton = findViewById(R.id.addButton);
+
+        getItems();
+
+        // set objects
+        smsHandler = new SmsHandler(this);
+
+        // Prompt for SMS permission immediately after login
+        smsHandler.checkSmsPermissions();
+
+        m_addButton.setOnClickListener(v -> {
+            addItem();
+            refreshInventoryDisplay();
+        });
+    }
+    //database call
+    private void getItems(){
+        m_inventoryList = m_databaseHelper.getAllItemAsModel();
+        refreshInventoryDisplay();
+    }
+    //database call
+    private void addItem(){
+        m_databaseHelper.addItem(
+                "New Item",
+                1);
+        getItems();
+    }
+
+    private void refreshInventoryDisplay() {
+        m_itemContainer.removeAllViews();
+
+        for (int i = 0; i < m_inventoryList.size(); i++) {
+            InventoryItem item = m_inventoryList.get(i);
+
+            // Create horizontal layout for each item
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setPadding(8, 8, 8, 8);
+
+            // Name
+            TextView nameView = new TextView(this);
+            nameView.setText(item.getName());
+            nameView.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2));
+
+            // Quantity
+            TextView qtyView = new TextView(this);
+            qtyView.setText("Qty: " + item.getQuantity());
+            qtyView.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+            // Created At
+            TextView createdAtView = new TextView(this);
+            createdAtView.setText("Created: " + item.getFormattedCreatedAt());
+            createdAtView.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+            // Edit button
+            Button editButton = new Button(this);
+            editButton.setText("Edit");
+            editButton.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            ));
+
+            InventoryItem currentItem = item;
+            editButton.setOnClickListener(v -> showEditDialog(currentItem.getId()));
+            // Delete button
+            Button deleteButton = new Button(this);
+            deleteButton.setText("Delete");
+            deleteButton.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            deleteButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    deleteItem(currentItem.getId());
+                }
+            });
+
+            row.addView(nameView);
+            row.addView(qtyView);
+            row.addView(createdAtView);
+            row.addView(editButton);
+            row.addView(deleteButton);
+
+            m_itemContainer.addView(row);
+        }
+    }
+    //database call
+    private Inventory deleteItem(int id){
+        m_databaseHelper.deleteItem(id);
+        getItems();
+        return this;
+    }
+    private void showEditDialog(int index) {
+        InventoryItem item = m_databaseHelper.getItemAsModel(index);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Edit Item");
+
+        // Create a layout for the dialog
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(50, 40, 50, 10);
+
+        // Input for name
+        EditText nameInput = new EditText(this);
+        nameInput.setHint("Item name");
+        nameInput.setText(item.getName());
+        layout.addView(nameInput);
+
+        // Input for quantity
+        EditText qtyInput = new EditText(this);
+        qtyInput.setHint("Quantity");
+        qtyInput.setInputType(InputType.TYPE_CLASS_NUMBER);
+        qtyInput.setText(String.valueOf(item.getQuantity()));
+        layout.addView(qtyInput);
+
+        builder.setView(layout);
+
+        // Buttons
+        builder.setPositiveButton("Save", (dialog, which) -> {
+            String newName = nameInput.getText().toString().trim();
+            String qtyStr = qtyInput.getText().toString().trim();
+
+            if (!newName.isEmpty() && !qtyStr.isEmpty()) {
+                int newQty = Integer.parseInt(qtyStr);
+
+                // Update values
+                item.setName(newName);
+                item.setQuantity(newQty);
+                // update DB if you’re connected and database call
+                 m_databaseHelper.updateItem(item);
+                 getItems();
+            } else {
+                Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
+        builder.show();
+    }
+}
+
