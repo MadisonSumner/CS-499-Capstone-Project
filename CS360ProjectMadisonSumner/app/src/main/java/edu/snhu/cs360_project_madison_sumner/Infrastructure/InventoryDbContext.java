@@ -1,4 +1,4 @@
-package edu.snhu.cs360_project_madison_sumner;
+package edu.snhu.cs360_project_madison_sumner.Infrastructure;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
@@ -8,6 +8,8 @@ import android.database.sqlite.SQLiteOpenHelper;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
 
 public class InventoryDbContext extends SQLiteOpenHelper {
 

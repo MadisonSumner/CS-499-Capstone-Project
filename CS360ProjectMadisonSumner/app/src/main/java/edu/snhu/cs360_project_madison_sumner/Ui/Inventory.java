@@ -1,4 +1,4 @@
-package edu.snhu.cs360_project_madison_sumner;
+package edu.snhu.cs360_project_madison_sumner.Ui;
 
 import android.os.Bundle;
 import android.text.InputType;
@@ -17,6 +17,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import java.util.List;
+
+import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
+import edu.snhu.cs360_project_madison_sumner.Infrastructure.InventoryDbContext;
+import edu.snhu.cs360_project_madison_sumner.Infrastructure.SmsHandler;
+import edu.snhu.cs360_project_madison_sumner.R;
 
 public class Inventory extends AppCompatActivity {
     private LinearLayout m_itemContainer;

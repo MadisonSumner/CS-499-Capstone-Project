@@ -1,4 +1,4 @@
-package edu.snhu.cs360_project_madison_sumner;
+package edu.snhu.cs360_project_madison_sumner.Domain;
 
 public class InventoryItem {
     private int id;

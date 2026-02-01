@@ -1,9 +1,11 @@
-package edu.snhu.cs360_project_madison_sumner;
+package edu.snhu.cs360_project_madison_sumner.Infrastructure;
 
 import android.content.Context;
 
 import java.util.Collections;
 import java.util.List;
+
+import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
 
 public class InventoryRepository implements IInventoryRepository {
     private final InventoryDbContext dbHelper;

@@ -1,6 +1,8 @@
-package edu.snhu.cs360_project_madison_sumner;
+package edu.snhu.cs360_project_madison_sumner.Infrastructure;
 
 import java.util.List;
+
+import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
 
 public interface IInventoryRepository {
     List<InventoryItem> getAllItems();

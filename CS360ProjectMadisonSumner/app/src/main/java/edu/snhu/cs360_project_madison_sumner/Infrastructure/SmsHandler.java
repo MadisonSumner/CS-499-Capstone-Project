@@ -1,4 +1,4 @@
-package edu.snhu.cs360_project_madison_sumner;
+package edu.snhu.cs360_project_madison_sumner.Infrastructure;
 
 import android.Manifest;
 import android.app.Activity;

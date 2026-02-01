@@ -1,4 +1,4 @@
-package edu.snhu.cs360_project_madison_sumner;
+package edu.snhu.cs360_project_madison_sumner.Ui;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -12,6 +12,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import edu.snhu.cs360_project_madison_sumner.Infrastructure.InventoryDbContext;
+import edu.snhu.cs360_project_madison_sumner.R;
 
 public class MainActivity extends AppCompatActivity {
     private Button m_loginButton, m_registerButton;
