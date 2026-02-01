@@ -1,4 +1,5 @@
 package edu.snhu.cs360_project_madison_sumner.Infrastructure;
+
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
@@ -12,47 +13,38 @@ import java.util.List;
 import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
 
 public class InventoryDbContext extends SQLiteOpenHelper {
-
-    private static final String DATABASE_NAME = "AppDatabase.db";
-    private static final int DATABASE_VERSION = 1;
-
-    private static final String TABLE_USERS = "users";
-    private static final String COLUMN_USER_ID = "id";
-    private static final String COLUMN_USERNAME = "username";
-    private static final String COLUMN_PASSWORD = "password";
-    private static final String TABLE_ITEMS = "items";
-    private static final String COLUMN_ITEM_ID = "id";
-    private static final String COLUMN_ITEM_NAME = "name";
-    private static final String COLUMN_ITEM_QUANTITY  = "quantity";
-    private static final String COLUMN_ITEM_CREATED_AT = "created_at";
-
     public InventoryDbContext(Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        super(
+                context,
+                DatabaseSchema.DATABASE_NAME,
+                null,
+                DatabaseSchema.DATABASE_VERSION
+        );
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
         // Create user table
-        String CREATE_USERS_TABLE = "CREATE TABLE " + TABLE_USERS + " (" +
-                COLUMN_USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COLUMN_USERNAME + " TEXT UNIQUE, " +
-                COLUMN_PASSWORD + " TEXT)";
+        String CREATE_USERS_TABLE = "CREATE TABLE " + UserTableContract.TABLE_USERS + " (" +
+                UserTableContract.COLUMN_USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                UserTableContract.COLUMN_USERNAME + " TEXT UNIQUE, " +
+                UserTableContract.COLUMN_PASSWORD + " TEXT)";
         db.execSQL(CREATE_USERS_TABLE);
 
         // Create inventory table
-        String CREATE_INVENTORY_TABLE = "CREATE TABLE " + TABLE_ITEMS + " (" +
-                COLUMN_ITEM_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COLUMN_ITEM_NAME + " TEXT, " +
-                COLUMN_ITEM_QUANTITY + " INTEGER, " +
-                COLUMN_ITEM_CREATED_AT + " TIMESTAMP DEFAULT CURRENT_TIMESTAMP)";
+        String CREATE_INVENTORY_TABLE = "CREATE TABLE " + InventoryItemTableContract.TABLE_ITEMS + " (" +
+                InventoryItemTableContract.COLUMN_ITEM_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                InventoryItemTableContract.COLUMN_ITEM_NAME + " TEXT, " +
+                InventoryItemTableContract.COLUMN_ITEM_QUANTITY + " INTEGER, " +
+                InventoryItemTableContract.COLUMN_ITEM_CREATED_AT + " TIMESTAMP DEFAULT CURRENT_TIMESTAMP)";
         db.execSQL(CREATE_INVENTORY_TABLE);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Drop old table if it exists
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_ITEMS);
+        db.execSQL("DROP TABLE IF EXISTS " + UserTableContract.TABLE_USERS);
+        db.execSQL("DROP TABLE IF EXISTS " + InventoryItemTableContract.TABLE_ITEMS);
         onCreate(db);
     }
 
@@ -60,10 +52,10 @@ public class InventoryDbContext extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues values = new ContentValues();
-        values.put(COLUMN_USERNAME, username);
-        values.put(COLUMN_PASSWORD, password);
+        values.put(UserTableContract.COLUMN_USERNAME, username);
+        values.put(UserTableContract.COLUMN_PASSWORD, password);
 
-        long result = db.insert(TABLE_USERS, null, values);
+        long result = db.insert(UserTableContract.TABLE_USERS, null, values);
         db.close();
 
         return result != -1; // returns true if insert succeeded
@@ -72,8 +64,8 @@ public class InventoryDbContext extends SQLiteOpenHelper {
     public boolean HasUsernameAndPassword(String username, String password) {
         SQLiteDatabase db = this.getReadableDatabase();
 
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_USERS +
-                        " WHERE " + COLUMN_USERNAME + "=? AND " + COLUMN_PASSWORD + "=?",
+        Cursor cursor = db.rawQuery("SELECT * FROM " + UserTableContract.TABLE_USERS +
+                        " WHERE " + UserTableContract.COLUMN_USERNAME + "=? AND " + UserTableContract.COLUMN_PASSWORD + "=?",
                 new String[]{username, password});
 
         boolean exists = cursor.getCount() > 0;
@@ -87,11 +79,11 @@ public class InventoryDbContext extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues values = new ContentValues();
-        values.put(COLUMN_ITEM_NAME, name);
-        values.put(COLUMN_ITEM_QUANTITY, quantity);
-        values.put(COLUMN_ITEM_CREATED_AT, LocalDate.now().toString());
+        values.put(InventoryItemTableContract.COLUMN_ITEM_NAME, name);
+        values.put(InventoryItemTableContract.COLUMN_ITEM_QUANTITY, quantity);
+        values.put(InventoryItemTableContract.COLUMN_ITEM_CREATED_AT, LocalDate.now().toString());
 
-        long result = db.insert(TABLE_ITEMS, null, values);
+        long result = db.insert(InventoryItemTableContract.TABLE_ITEMS, null, values);
         db.close();
 
         return result != -1;
@@ -99,21 +91,21 @@ public class InventoryDbContext extends SQLiteOpenHelper {
 
     public boolean deleteInventoryItem(int id) {
         SQLiteDatabase db = this.getWritableDatabase();
-        int result = db.delete(TABLE_ITEMS, COLUMN_ITEM_ID + "=?", new String[]{String.valueOf(id)});
+        int result = db.delete(InventoryItemTableContract.TABLE_ITEMS, InventoryItemTableContract.COLUMN_ITEM_ID + "=?", new String[]{String.valueOf(id)});
         db.close();
         return result > 0;
     }
     public List<InventoryItem> getAllInventoryItems(){
         List<InventoryItem> items = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_ITEMS, null);
+        Cursor cursor = db.rawQuery("SELECT * FROM " + InventoryItemTableContract.TABLE_ITEMS, null);
 
         if(cursor.moveToFirst()) {
             do {
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ITEM_ID));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_ITEM_NAME));
-                int qty = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ITEM_QUANTITY));
-                String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_ITEM_CREATED_AT));
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_ID));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_NAME));
+                int qty = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_QUANTITY));
+                String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_CREATED_AT));
 
                 InventoryItem item = new InventoryItem(id, name, qty, createdAt);
                 items.add(item);
@@ -130,14 +122,14 @@ public class InventoryDbContext extends SQLiteOpenHelper {
         InventoryItem item = null;
 
         Cursor cursor = db.rawQuery(
-                "SELECT * FROM " + TABLE_ITEMS + " WHERE " + COLUMN_ITEM_ID + " = ?",
+                "SELECT * FROM " + InventoryItemTableContract.TABLE_ITEMS + " WHERE " + InventoryItemTableContract.COLUMN_ITEM_ID + " = ?",
                 new String[]{String.valueOf(id)}
         );
 
         if (cursor != null && cursor.moveToFirst()) {
-            String name = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_ITEM_NAME));
-            int qty = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ITEM_QUANTITY));
-            String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_ITEM_CREATED_AT));
+            String name = cursor.getString(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_NAME));
+            int qty = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_QUANTITY));
+            String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_CREATED_AT));
 
             item = new InventoryItem(id, name, qty, createdAt);
         }
@@ -153,14 +145,14 @@ public class InventoryDbContext extends SQLiteOpenHelper {
         InventoryItem item = null;
 
         Cursor cursor = db.rawQuery(
-                "SELECT * FROM " + TABLE_ITEMS + " WHERE " + COLUMN_ITEM_NAME + " = ?",
+                "SELECT * FROM " + InventoryItemTableContract.TABLE_ITEMS + " WHERE " + InventoryItemTableContract.COLUMN_ITEM_NAME + " = ?",
                 new String[]{String.valueOf(name)}
         );
 
         if (cursor != null && cursor.moveToFirst()) {
-            int id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ITEM_ID));
-            int qty = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ITEM_QUANTITY));
-            String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_ITEM_CREATED_AT));
+            int id = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_ID));
+            int qty = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_QUANTITY));
+            String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_CREATED_AT));
 
             item = new InventoryItem(id, name, qty, createdAt);
         }
@@ -175,14 +167,14 @@ public class InventoryDbContext extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues values = new ContentValues();
-        values.put(COLUMN_ITEM_NAME, item.getName());
-        values.put(COLUMN_ITEM_QUANTITY, item.getQuantity());
-        values.put(COLUMN_ITEM_CREATED_AT, item.getFormattedCreatedAt());
+        values.put(InventoryItemTableContract.COLUMN_ITEM_NAME, item.getName());
+        values.put(InventoryItemTableContract.COLUMN_ITEM_QUANTITY, item.getQuantity());
+        values.put(InventoryItemTableContract.COLUMN_ITEM_CREATED_AT, item.getFormattedCreatedAt());
 
         int result = db.update(
-                TABLE_ITEMS,
+                InventoryItemTableContract.TABLE_ITEMS,
                 values,
-                COLUMN_ITEM_ID + " = ?",
+                InventoryItemTableContract.COLUMN_ITEM_ID + " = ?",
                 new String[]{String.valueOf(item.getId())}
         );
 
