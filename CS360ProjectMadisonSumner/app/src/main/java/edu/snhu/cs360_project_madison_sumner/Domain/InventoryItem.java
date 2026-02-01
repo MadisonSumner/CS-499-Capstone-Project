@@ -23,13 +23,17 @@ public class InventoryItem extends Model{
         return this.createdAt;
     }
 
-    public InventoryItem setName(String newName) {
+    public DomainResult<InventoryItem> setName(String newName) {
+        if(newName.isEmpty())
+            return DomainResult.failure("Name cannot be blank");
         this.name = newName;
-        return this;
+        return DomainResult.success(this);
     }
 
-    public InventoryItem setQuantity(int newQty) {
+    public DomainResult<InventoryItem> setQuantity(int newQty) {
+        if(newQty < 0)
+            return DomainResult.failure("Item quantity cannot be less than 0");
         this.quantity = newQty;
-        return this;
+        return DomainResult.success(this);
     }
 }

@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.util.List;
 
+import edu.snhu.cs360_project_madison_sumner.Domain.DomainResult;
 import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
 import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItemFactory;
 import edu.snhu.cs360_project_madison_sumner.Infrastructure.InventoryRepository;
@@ -72,7 +73,6 @@ public class InventoryActivity extends AppCompatActivity {
         inventoryRepository.addItem(
                 InventoryItemFactory.create("New Item", 1)
         );
-        loadInventory();
     }
 
     private void refreshInventoryDisplay() {
@@ -168,18 +168,38 @@ public class InventoryActivity extends AppCompatActivity {
             String newName = nameInput.getText().toString().trim();
             String qtyStr = qtyInput.getText().toString().trim();
 
-            if (!newName.isEmpty() && !qtyStr.isEmpty()) {
-                int newQty = Integer.parseInt(qtyStr);
-
-                // Update values
-                item.setName(newName);
-                item.setQuantity(newQty);
-                // update DB if you’re connected and database call
-                 inventoryRepository.updateItem(item);
-                 loadInventory();
-            } else {
+            if (newName.isEmpty() || qtyStr.isEmpty()) {
                 Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
+                return;
             }
+
+            int newQty;
+            try {
+                newQty = Integer.parseInt(qtyStr);
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Quantity must be a number", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // --- Domain validation & update ---
+            DomainResult<InventoryItem> nameResult = item.setName(newName);
+            DomainResult<InventoryItem> qtyResult = item.setQuantity(newQty);
+
+            if (!nameResult.isSuccess()) {
+                Toast.makeText(this, nameResult.getErrorMessage(), Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (!qtyResult.isSuccess()) {
+                Toast.makeText(this, qtyResult.getErrorMessage(), Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            Toast.makeText(this, "Item Updated", Toast.LENGTH_SHORT).show();
+
+            // --- Persist and refresh UI ---
+            inventoryRepository.updateItem(item);
+            loadInventory();
         });
 
         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
