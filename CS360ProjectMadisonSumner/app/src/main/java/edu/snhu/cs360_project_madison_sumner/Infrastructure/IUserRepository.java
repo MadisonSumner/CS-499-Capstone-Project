@@ -1,6 +1,8 @@
 package edu.snhu.cs360_project_madison_sumner.Infrastructure;
 
 public interface IUserRepository {
-    void AddUser();
-    void HasUsernameAndPassword();
+
+    boolean AddUser(String username, String password);
+
+    boolean HasUsernameAndPassword(String username, String password);
 }

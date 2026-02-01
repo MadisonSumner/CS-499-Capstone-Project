@@ -13,14 +13,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import edu.snhu.cs360_project_madison_sumner.Infrastructure.InventoryDbContext;
-import edu.snhu.cs360_project_madison_sumner.Infrastructure.UserDbContext;
+import edu.snhu.cs360_project_madison_sumner.Infrastructure.UserRepository;
 import edu.snhu.cs360_project_madison_sumner.R;
 
 public class MainActivity extends AppCompatActivity {
     private Button m_loginButton, m_registerButton;
     private EditText m_usernameInput, m_passwordInput;
-    private UserDbContext m_dbHelper;
+    private UserRepository userRepository;
 
 
     @Override
@@ -33,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        m_dbHelper = new UserDbContext(this);
+        userRepository = new UserRepository(this);
 
         m_usernameInput = findViewById(R.id.usernameField);
         m_passwordInput = findViewById(R.id.passwordField);
@@ -66,7 +65,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        boolean success = m_dbHelper.insertNewUser(username, password);
+        boolean success = userRepository.AddUser(username, password);
         if (success)
             Toast.makeText(this, "User registered!", Toast.LENGTH_SHORT).show();
         else
@@ -84,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Please Enter Username and Password Please", Toast.LENGTH_SHORT).show();
             return this;
         }
-        boolean success = m_dbHelper.HasUsernameAndPassword(username, password);
+        boolean success = userRepository.HasUsernameAndPassword(username, password);
         if(success)
             LogUserIn();
         else
