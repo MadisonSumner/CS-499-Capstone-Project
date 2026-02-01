@@ -8,10 +8,10 @@ import java.util.List;
 import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
 
 public class InventoryRepository implements IInventoryRepository {
-    private final InventoryDbContext dbHelper;
+    private final InventoryDbContext inventoryDbContext;
 
     public InventoryRepository(Context context) {
-        this.dbHelper = new InventoryDbContext(context);
+        this.inventoryDbContext = new InventoryDbContext(context);
     }
 
     @Override

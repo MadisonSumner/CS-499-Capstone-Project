@@ -1,10 +1,8 @@
 package edu.snhu.cs360_project_madison_sumner.Domain;
 
-public class InventoryItem {
-    private int id;
+public class InventoryItem extends Model{
     private String name;
     private int quantity;
-    private String createdAt;
 
     public InventoryItem(int id, String name, int quantity, String createdAt){
         this.id = id;
@@ -33,9 +31,5 @@ public class InventoryItem {
     public InventoryItem setQuantity(int newQty) {
         this.quantity = newQty;
         return this;
-    }
-
-    public int getId() {
-        return id;
     }
 }
