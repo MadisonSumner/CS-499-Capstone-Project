@@ -1,0 +1,44 @@
+package edu.snhu.cs360_project_madison_sumner;
+
+import android.content.Context;
+
+import java.util.Collections;
+import java.util.List;
+
+public class InventoryRepository implements IInventoryRepository {
+    private final InventoryDbContext dbHelper;
+
+    public InventoryRepository(Context context) {
+        this.dbHelper = new InventoryDbContext(context);
+    }
+
+    @Override
+    public List<InventoryItem> getAllItems() {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public InventoryItem getItemById(long id) {
+        return null;
+    }
+
+    @Override
+    public InventoryItem getItemByName(String name) {
+        return null;
+    }
+
+    @Override
+    public void addItem(InventoryItem item) {
+
+    }
+
+    @Override
+    public void updateItem(InventoryItem item) {
+
+    }
+
+    @Override
+    public void deleteItem(long id) {
+
+    }
+}

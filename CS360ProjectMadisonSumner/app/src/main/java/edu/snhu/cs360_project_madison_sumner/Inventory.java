@@ -16,8 +16,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class Inventory extends AppCompatActivity {
@@ -25,7 +23,7 @@ public class Inventory extends AppCompatActivity {
     private Button m_addButton;
     public List<InventoryItem> m_inventoryList;
 
-    private DatabaseHelper m_databaseHelper;
+    private InventoryDbContext m_inventoryDbContext;
 
     private SmsHandler smsHandler;
 
@@ -40,7 +38,7 @@ public class Inventory extends AppCompatActivity {
             return insets;
         });
         //make database
-        m_databaseHelper = new DatabaseHelper(this);
+        m_inventoryDbContext = new InventoryDbContext(this);
 
         m_itemContainer = findViewById(R.id.itemContainer);
         m_addButton = findViewById(R.id.addButton);
@@ -60,12 +58,12 @@ public class Inventory extends AppCompatActivity {
     }
     //database call
     private void getItems(){
-        m_inventoryList = m_databaseHelper.getAllItemAsModel();
+        m_inventoryList = m_inventoryDbContext.getAllInventoryItems();
         refreshInventoryDisplay();
     }
     //database call
     private void addItem(){
-        m_databaseHelper.addItem(
+        m_inventoryDbContext.addInventoryItem(
                 "New Item",
                 1);
         getItems();
@@ -130,12 +128,12 @@ public class Inventory extends AppCompatActivity {
     }
     //database call
     private Inventory deleteItem(int id){
-        m_databaseHelper.deleteItem(id);
+        m_inventoryDbContext.deleteInventoryItem(id);
         getItems();
         return this;
     }
     private void showEditDialog(int index) {
-        InventoryItem item = m_databaseHelper.getItemAsModel(index);
+        InventoryItem item = m_inventoryDbContext.getInventoryItem(index);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Edit Item");
@@ -172,7 +170,7 @@ public class Inventory extends AppCompatActivity {
                 item.setName(newName);
                 item.setQuantity(newQty);
                 // update DB if you’re connected and database call
-                 m_databaseHelper.updateItem(item);
+                 m_inventoryDbContext.updateInventoryItem(item);
                  getItems();
             } else {
                 Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();

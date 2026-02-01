@@ -16,7 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 public class MainActivity extends AppCompatActivity {
     private Button m_loginButton, m_registerButton;
     private EditText m_usernameInput, m_passwordInput;
-    private DatabaseHelper m_dbHelper;
+    private InventoryDbContext m_dbHelper;
 
 
     @Override
@@ -29,7 +29,7 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        m_dbHelper = new DatabaseHelper(this);
+        m_dbHelper = new InventoryDbContext(this);
 
         m_usernameInput = findViewById(R.id.usernameField);
         m_passwordInput = findViewById(R.id.passwordField);

@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DatabaseHelper extends SQLiteOpenHelper {
+public class InventoryDbContext extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "AppDatabase.db";
     private static final int DATABASE_VERSION = 1;
@@ -24,7 +24,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COLUMN_ITEM_QUANTITY  = "quantity";
     private static final String COLUMN_ITEM_CREATED_AT = "created_at";
 
-    public DatabaseHelper(Context context) {
+    public InventoryDbContext(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
@@ -81,7 +81,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // --- Inventory Methods ---
-    public boolean addItem(String name, int quantity) {
+    public boolean addInventoryItem(String name, int quantity) {
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues values = new ContentValues();
@@ -95,18 +95,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
-    public Cursor getAllItems() {
-        SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + TABLE_ITEMS, null);
-    }
-
-    public boolean deleteItem(int id) {
+    public boolean deleteInventoryItem(int id) {
         SQLiteDatabase db = this.getWritableDatabase();
         int result = db.delete(TABLE_ITEMS, COLUMN_ITEM_ID + "=?", new String[]{String.valueOf(id)});
         db.close();
         return result > 0;
     }
-    public List<InventoryItem> getAllItemAsModel(){
+    public List<InventoryItem> getAllInventoryItems(){
         List<InventoryItem> items = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_ITEMS, null);
@@ -128,7 +123,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return items;
     }
 
-    public InventoryItem getItemAsModel(int id) {
+    public InventoryItem getInventoryItem(int id) {
         SQLiteDatabase db = this.getReadableDatabase();
         InventoryItem item = null;
 
@@ -151,7 +146,30 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return item;
     }
 
-    public void updateItem(InventoryItem item) {
+    public InventoryItem getInventoryItem(String name) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        InventoryItem item = null;
+
+        Cursor cursor = db.rawQuery(
+                "SELECT * FROM " + TABLE_ITEMS + " WHERE " + COLUMN_ITEM_NAME + " = ?",
+                new String[]{String.valueOf(name)}
+        );
+
+        if (cursor != null && cursor.moveToFirst()) {
+            int id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ITEM_ID));
+            int qty = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ITEM_QUANTITY));
+            String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_ITEM_CREATED_AT));
+
+            item = new InventoryItem(id, name, qty, createdAt);
+        }
+
+        if (cursor != null) cursor.close();
+        db.close();
+
+        return item;
+    }
+
+    public boolean updateInventoryItem(InventoryItem item) {
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues values = new ContentValues();
@@ -159,7 +177,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COLUMN_ITEM_QUANTITY, item.getQuantity());
         values.put(COLUMN_ITEM_CREATED_AT, item.getFormattedCreatedAt());
 
-        db.update(
+        int result = db.update(
                 TABLE_ITEMS,
                 values,
                 COLUMN_ITEM_ID + " = ?",
@@ -167,5 +185,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         );
 
         db.close();
+
+        return result > 0;
     }
 }
