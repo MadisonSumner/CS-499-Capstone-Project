@@ -19,16 +19,17 @@ import androidx.core.view.WindowInsetsCompat;
 import java.util.List;
 
 import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
-import edu.snhu.cs360_project_madison_sumner.Infrastructure.InventoryDbContext;
+import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItemFactory;
+import edu.snhu.cs360_project_madison_sumner.Infrastructure.InventoryRepository;
 import edu.snhu.cs360_project_madison_sumner.Infrastructure.SmsHandler;
 import edu.snhu.cs360_project_madison_sumner.R;
 
-public class Inventory extends AppCompatActivity {
+public class InventoryActivity extends AppCompatActivity {
     private LinearLayout m_itemContainer;
     private Button m_addButton;
     public List<InventoryItem> m_inventoryList;
 
-    private InventoryDbContext m_inventoryDbContext;
+    private InventoryRepository inventoryRepository;
 
     private SmsHandler smsHandler;
 
@@ -43,12 +44,12 @@ public class Inventory extends AppCompatActivity {
             return insets;
         });
         //make database
-        m_inventoryDbContext = new InventoryDbContext(this);
+        inventoryRepository = new InventoryRepository(this);
 
         m_itemContainer = findViewById(R.id.itemContainer);
         m_addButton = findViewById(R.id.addButton);
 
-        getItems();
+        loadInventory();
 
         // set objects
         smsHandler = new SmsHandler(this);
@@ -62,16 +63,16 @@ public class Inventory extends AppCompatActivity {
         });
     }
     //database call
-    private void getItems(){
-        m_inventoryList = m_inventoryDbContext.getAllInventoryItems();
+    private void loadInventory(){
+        m_inventoryList = inventoryRepository.getAllItems();
         refreshInventoryDisplay();
     }
     //database call
     private void addItem(){
-        m_inventoryDbContext.addInventoryItem(
-                "New Item",
-                1);
-        getItems();
+        inventoryRepository.addItem(
+                InventoryItemFactory.create("New Item", 1)
+        );
+        loadInventory();
     }
 
     private void refreshInventoryDisplay() {
@@ -119,6 +120,7 @@ public class Inventory extends AppCompatActivity {
                 @Override
                 public void onClick(View view) {
                     deleteItem(currentItem.getId());
+                    loadInventory();
                 }
             });
 
@@ -132,13 +134,11 @@ public class Inventory extends AppCompatActivity {
         }
     }
     //database call
-    private Inventory deleteItem(int id){
-        m_inventoryDbContext.deleteInventoryItem(id);
-        getItems();
-        return this;
+    private void deleteItem(int id){
+        inventoryRepository.deleteItem(id);
     }
     private void showEditDialog(int index) {
-        InventoryItem item = m_inventoryDbContext.getInventoryItem(index);
+        InventoryItem item = inventoryRepository.getItemById(index);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Edit Item");
@@ -175,8 +175,8 @@ public class Inventory extends AppCompatActivity {
                 item.setName(newName);
                 item.setQuantity(newQty);
                 // update DB if you’re connected and database call
-                 m_inventoryDbContext.updateInventoryItem(item);
-                 getItems();
+                 inventoryRepository.updateItem(item);
+                 loadInventory();
             } else {
                 Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
             }

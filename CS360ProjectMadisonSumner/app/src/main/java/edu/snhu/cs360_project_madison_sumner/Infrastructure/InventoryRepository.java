@@ -16,31 +16,34 @@ public class InventoryRepository implements IInventoryRepository {
 
     @Override
     public List<InventoryItem> getAllItems() {
-        return Collections.emptyList();
+        return this.inventoryDbContext.getAllInventoryItems();
     }
 
     @Override
-    public InventoryItem getItemById(long id) {
-        return null;
+    public InventoryItem getItemById(int id) {
+        return this.inventoryDbContext.getInventoryItem(id);
     }
 
     @Override
     public InventoryItem getItemByName(String name) {
-        return null;
+        return this.inventoryDbContext.getInventoryItem(name);
     }
 
     @Override
     public void addItem(InventoryItem item) {
-
+        this.inventoryDbContext.addInventoryItem(
+                item.getName(),
+                item.getQuantity()
+        );
     }
 
     @Override
     public void updateItem(InventoryItem item) {
-
+        this.inventoryDbContext.updateInventoryItem(item);
     }
 
     @Override
-    public void deleteItem(long id) {
-
+    public void deleteItem(int id) {
+        this.inventoryDbContext.deleteInventoryItem(id);
     }
 }

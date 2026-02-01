@@ -92,7 +92,7 @@ public class MainActivity extends AppCompatActivity {
     }
     public MainActivity LogUserIn() {
         Intent intent;
-        intent = new  Intent(this, Inventory.class);
+        intent = new  Intent(this, InventoryActivity.class);
         startActivity(intent);
         return this;
     }
