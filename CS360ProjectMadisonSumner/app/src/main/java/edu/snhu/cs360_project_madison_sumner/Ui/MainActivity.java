@@ -14,12 +14,13 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import edu.snhu.cs360_project_madison_sumner.Infrastructure.InventoryDbContext;
+import edu.snhu.cs360_project_madison_sumner.Infrastructure.UserDbContext;
 import edu.snhu.cs360_project_madison_sumner.R;
 
 public class MainActivity extends AppCompatActivity {
     private Button m_loginButton, m_registerButton;
     private EditText m_usernameInput, m_passwordInput;
-    private InventoryDbContext m_dbHelper;
+    private UserDbContext m_dbHelper;
 
 
     @Override
@@ -32,7 +33,7 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        m_dbHelper = new InventoryDbContext(this);
+        m_dbHelper = new UserDbContext(this);
 
         m_usernameInput = findViewById(R.id.usernameField);
         m_passwordInput = findViewById(R.id.passwordField);

@@ -24,14 +24,7 @@ public class InventoryDbContext extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // Create user table
-        String CREATE_USERS_TABLE = "CREATE TABLE " + UserTableContract.TABLE_USERS + " (" +
-                UserTableContract.COLUMN_USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                UserTableContract.COLUMN_USERNAME + " TEXT UNIQUE, " +
-                UserTableContract.COLUMN_PASSWORD + " TEXT)";
-        db.execSQL(CREATE_USERS_TABLE);
-
-        // Create inventory table
+        // Create inventory table - Only needs to be in Inventory context
         String CREATE_INVENTORY_TABLE = "CREATE TABLE " + InventoryItemTableContract.TABLE_ITEMS + " (" +
                 InventoryItemTableContract.COLUMN_ITEM_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 InventoryItemTableContract.COLUMN_ITEM_NAME + " TEXT, " +
@@ -43,35 +36,8 @@ public class InventoryDbContext extends SQLiteOpenHelper {
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Drop old table if it exists
-        db.execSQL("DROP TABLE IF EXISTS " + UserTableContract.TABLE_USERS);
         db.execSQL("DROP TABLE IF EXISTS " + InventoryItemTableContract.TABLE_ITEMS);
         onCreate(db);
-    }
-
-    public boolean insertNewUser(String username, String password) {
-        SQLiteDatabase db = this.getWritableDatabase();
-
-        ContentValues values = new ContentValues();
-        values.put(UserTableContract.COLUMN_USERNAME, username);
-        values.put(UserTableContract.COLUMN_PASSWORD, password);
-
-        long result = db.insert(UserTableContract.TABLE_USERS, null, values);
-        db.close();
-
-        return result != -1; // returns true if insert succeeded
-    }
-
-    public boolean HasUsernameAndPassword(String username, String password) {
-        SQLiteDatabase db = this.getReadableDatabase();
-
-        Cursor cursor = db.rawQuery("SELECT * FROM " + UserTableContract.TABLE_USERS +
-                        " WHERE " + UserTableContract.COLUMN_USERNAME + "=? AND " + UserTableContract.COLUMN_PASSWORD + "=?",
-                new String[]{username, password});
-
-        boolean exists = cursor.getCount() > 0;
-        cursor.close();
-        db.close();
-        return exists;
     }
 
     // --- Inventory Methods ---
