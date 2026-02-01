@@ -1,10 +1,8 @@
-package edu.snhu.cs360_project_madison_sumner;
+package edu.snhu.cs360_project_madison_sumner.Domain;
 
-public class InventoryItem {
-    private int id;
+public class InventoryItem extends Model{
     private String name;
     private int quantity;
-    private String createdAt;
 
     public InventoryItem(int id, String name, int quantity, String createdAt){
         this.id = id;
@@ -25,17 +23,17 @@ public class InventoryItem {
         return this.createdAt;
     }
 
-    public InventoryItem setName(String newName) {
+    public DomainResult<InventoryItem> setName(String newName) {
+        if(newName.isEmpty())
+            return DomainResult.failure("Name cannot be blank");
         this.name = newName;
-        return this;
+        return DomainResult.success(this);
     }
 
-    public InventoryItem setQuantity(int newQty) {
+    public DomainResult<InventoryItem> setQuantity(int newQty) {
+        if(newQty < 0)
+            return DomainResult.failure("Item quantity cannot be less than 0");
         this.quantity = newQty;
-        return this;
-    }
-
-    public int getId() {
-        return id;
+        return DomainResult.success(this);
     }
 }

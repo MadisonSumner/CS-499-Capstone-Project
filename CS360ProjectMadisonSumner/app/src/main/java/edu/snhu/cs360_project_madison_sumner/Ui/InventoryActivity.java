@@ -1,4 +1,4 @@
-package edu.snhu.cs360_project_madison_sumner;
+package edu.snhu.cs360_project_madison_sumner.Ui;
 
 import android.os.Bundle;
 import android.text.InputType;
@@ -16,16 +16,21 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-public class Inventory extends AppCompatActivity {
+import edu.snhu.cs360_project_madison_sumner.Domain.DomainResult;
+import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
+import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItemFactory;
+import edu.snhu.cs360_project_madison_sumner.Infrastructure.InventoryRepository;
+import edu.snhu.cs360_project_madison_sumner.Infrastructure.SmsHandler;
+import edu.snhu.cs360_project_madison_sumner.R;
+
+public class InventoryActivity extends AppCompatActivity {
     private LinearLayout m_itemContainer;
     private Button m_addButton;
     public List<InventoryItem> m_inventoryList;
 
-    private DatabaseHelper m_databaseHelper;
+    private InventoryRepository inventoryRepository;
 
     private SmsHandler smsHandler;
 
@@ -40,12 +45,12 @@ public class Inventory extends AppCompatActivity {
             return insets;
         });
         //make database
-        m_databaseHelper = new DatabaseHelper(this);
+        inventoryRepository = new InventoryRepository(this);
 
         m_itemContainer = findViewById(R.id.itemContainer);
         m_addButton = findViewById(R.id.addButton);
 
-        getItems();
+        loadInventory();
 
         // set objects
         smsHandler = new SmsHandler(this);
@@ -59,16 +64,15 @@ public class Inventory extends AppCompatActivity {
         });
     }
     //database call
-    private void getItems(){
-        m_inventoryList = m_databaseHelper.getAllItemAsModel();
+    private void loadInventory(){
+        m_inventoryList = inventoryRepository.getAllItems();
         refreshInventoryDisplay();
     }
     //database call
     private void addItem(){
-        m_databaseHelper.addItem(
-                "New Item",
-                1);
-        getItems();
+        inventoryRepository.addItem(
+                InventoryItemFactory.create("New Item", 1)
+        );
     }
 
     private void refreshInventoryDisplay() {
@@ -116,6 +120,7 @@ public class Inventory extends AppCompatActivity {
                 @Override
                 public void onClick(View view) {
                     deleteItem(currentItem.getId());
+                    loadInventory();
                 }
             });
 
@@ -129,13 +134,11 @@ public class Inventory extends AppCompatActivity {
         }
     }
     //database call
-    private Inventory deleteItem(int id){
-        m_databaseHelper.deleteItem(id);
-        getItems();
-        return this;
+    private void deleteItem(int id){
+        inventoryRepository.deleteItem(id);
     }
     private void showEditDialog(int index) {
-        InventoryItem item = m_databaseHelper.getItemAsModel(index);
+        InventoryItem item = inventoryRepository.getItemById(index);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Edit Item");
@@ -165,18 +168,38 @@ public class Inventory extends AppCompatActivity {
             String newName = nameInput.getText().toString().trim();
             String qtyStr = qtyInput.getText().toString().trim();
 
-            if (!newName.isEmpty() && !qtyStr.isEmpty()) {
-                int newQty = Integer.parseInt(qtyStr);
-
-                // Update values
-                item.setName(newName);
-                item.setQuantity(newQty);
-                // update DB if you’re connected and database call
-                 m_databaseHelper.updateItem(item);
-                 getItems();
-            } else {
+            if (newName.isEmpty() || qtyStr.isEmpty()) {
                 Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
+                return;
             }
+
+            int newQty;
+            try {
+                newQty = Integer.parseInt(qtyStr);
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Quantity must be a number", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // --- Domain validation & update ---
+            DomainResult<InventoryItem> nameResult = item.setName(newName);
+            DomainResult<InventoryItem> qtyResult = item.setQuantity(newQty);
+
+            if (!nameResult.isSuccess()) {
+                Toast.makeText(this, nameResult.getErrorMessage(), Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (!qtyResult.isSuccess()) {
+                Toast.makeText(this, qtyResult.getErrorMessage(), Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            Toast.makeText(this, "Item Updated", Toast.LENGTH_SHORT).show();
+
+            // --- Persist and refresh UI ---
+            inventoryRepository.updateItem(item);
+            loadInventory();
         });
 
         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());

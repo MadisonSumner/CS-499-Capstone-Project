@@ -12,11 +12,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CS360ProjectMadisonSumner">
         <activity
-            android:name=".Inventory"
+            android:name=".Ui.InventoryActivity"
             android:exported="false"
             android:theme="@style/Theme.CS360ProjectMadisonSumner" />
         <activity
-            android:name=".MainActivity"
+            android:name=".Ui.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
