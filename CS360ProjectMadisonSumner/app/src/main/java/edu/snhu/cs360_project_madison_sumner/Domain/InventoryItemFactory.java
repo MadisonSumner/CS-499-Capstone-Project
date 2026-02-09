@@ -7,7 +7,8 @@ public class InventoryItemFactory {
                 -1, //id -1 because it represents an item not persisted in the DB
                 name,
                 quantity,
-                null // createdAt null because DB sets it
+                null, // createdAt null because DB sets it
+                1
         );
     }
 }

@@ -16,7 +16,7 @@ public class InventoryDbContext extends SQLiteOpenHelper {
     public InventoryDbContext(Context context) {
         super(
                 context,
-                DatabaseSchema.DATABASE_NAME,
+                DatabaseSchema.INVENTORY_DATABASE_NAME,
                 null,
                 DatabaseSchema.DATABASE_VERSION
         );
@@ -25,11 +25,15 @@ public class InventoryDbContext extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
         // Create inventory table - Only needs to be in Inventory context
-        String CREATE_INVENTORY_TABLE = "CREATE TABLE " + InventoryItemTableContract.TABLE_ITEMS + " (" +
-                InventoryItemTableContract.COLUMN_ITEM_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                InventoryItemTableContract.COLUMN_ITEM_NAME + " TEXT, " +
-                InventoryItemTableContract.COLUMN_ITEM_QUANTITY + " INTEGER, " +
-                InventoryItemTableContract.COLUMN_ITEM_CREATED_AT + " TIMESTAMP DEFAULT CURRENT_TIMESTAMP)";
+        String CREATE_INVENTORY_TABLE =
+            "CREATE TABLE " + InventoryItemTableContract.TABLE_ITEMS + " (" +
+                    InventoryItemTableContract.COLUMN_ITEM_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    InventoryItemTableContract.COLUMN_ITEM_NAME + " TEXT, " +
+                    InventoryItemTableContract.COLUMN_ITEM_QUANTITY + " INTEGER, " +
+                    InventoryItemTableContract.COLUMN_ITEM_CREATED_AT + " TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
+                    InventoryItemTableContract.COLUMN_LOW_STOCK_THRESHOLD + " INTEGER DEFAULT 5" +
+                    ")";
+
         db.execSQL(CREATE_INVENTORY_TABLE);
     }
 
@@ -41,12 +45,13 @@ public class InventoryDbContext extends SQLiteOpenHelper {
     }
 
     // --- Inventory Methods ---
-    public boolean addInventoryItem(String name, int quantity) {
+    public boolean addInventoryItem(String name, int quantity, int threshold) {
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues values = new ContentValues();
         values.put(InventoryItemTableContract.COLUMN_ITEM_NAME, name);
         values.put(InventoryItemTableContract.COLUMN_ITEM_QUANTITY, quantity);
+        values.put(InventoryItemTableContract.COLUMN_LOW_STOCK_THRESHOLD, threshold);
         values.put(InventoryItemTableContract.COLUMN_ITEM_CREATED_AT, LocalDate.now().toString());
 
         long result = db.insert(InventoryItemTableContract.TABLE_ITEMS, null, values);
@@ -71,9 +76,10 @@ public class InventoryDbContext extends SQLiteOpenHelper {
                 int id = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_ID));
                 String name = cursor.getString(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_NAME));
                 int qty = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_QUANTITY));
+                int threshold = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_LOW_STOCK_THRESHOLD));
                 String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_CREATED_AT));
 
-                InventoryItem item = new InventoryItem(id, name, qty, createdAt);
+                InventoryItem item = new InventoryItem(id, name, qty, createdAt, threshold);
                 items.add(item);
             } while (cursor.moveToNext());
         }
@@ -96,8 +102,9 @@ public class InventoryDbContext extends SQLiteOpenHelper {
             String name = cursor.getString(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_NAME));
             int qty = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_QUANTITY));
             String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_CREATED_AT));
+            int threshold = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_LOW_STOCK_THRESHOLD));
 
-            item = new InventoryItem(id, name, qty, createdAt);
+            item = new InventoryItem(id, name, qty, createdAt, threshold);
         }
 
         if (cursor != null) cursor.close();
@@ -119,8 +126,9 @@ public class InventoryDbContext extends SQLiteOpenHelper {
             int id = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_ID));
             int qty = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_QUANTITY));
             String createdAt = cursor.getString(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_ITEM_CREATED_AT));
+            int threshold = cursor.getInt(cursor.getColumnIndexOrThrow(InventoryItemTableContract.COLUMN_LOW_STOCK_THRESHOLD));
 
-            item = new InventoryItem(id, name, qty, createdAt);
+            item = new InventoryItem(id, name, qty, createdAt, threshold);
         }
 
         if (cursor != null) cursor.close();
@@ -136,6 +144,7 @@ public class InventoryDbContext extends SQLiteOpenHelper {
         values.put(InventoryItemTableContract.COLUMN_ITEM_NAME, item.getName());
         values.put(InventoryItemTableContract.COLUMN_ITEM_QUANTITY, item.getQuantity());
         values.put(InventoryItemTableContract.COLUMN_ITEM_CREATED_AT, item.getFormattedCreatedAt());
+        values.put(InventoryItemTableContract.COLUMN_LOW_STOCK_THRESHOLD, item.getLowStockThreshold());
 
         int result = db.update(
                 InventoryItemTableContract.TABLE_ITEMS,

@@ -33,7 +33,8 @@ public class InventoryRepository implements IInventoryRepository {
     public void addItem(InventoryItem item) {
         this.inventoryDbContext.addInventoryItem(
                 item.getName(),
-                item.getQuantity()
+                item.getQuantity(),
+                item.getLowStockThreshold()
         );
     }
 

@@ -3,12 +3,13 @@ package edu.snhu.cs360_project_madison_sumner.Domain;
 public class InventoryItem extends Model{
     private String name;
     private int quantity;
-
-    public InventoryItem(int id, String name, int quantity, String createdAt){
+    private int lowStockThreshold;
+    public InventoryItem(int id, String name, int quantity, String createdAt, int lowStockThreshold){
         this.id = id;
         this.name = name;
         this.quantity = quantity;
         this.createdAt = createdAt;
+        this.lowStockThreshold = lowStockThreshold;
     }
 
     public String getName() {
@@ -17,6 +18,9 @@ public class InventoryItem extends Model{
 
     public int getQuantity() {
         return this.quantity;
+    }
+    public int getLowStockThreshold() {
+        return this.lowStockThreshold;
     }
 
     public String getFormattedCreatedAt() {
@@ -34,6 +38,12 @@ public class InventoryItem extends Model{
         if(newQty < 0)
             return DomainResult.failure("Item quantity cannot be less than 0");
         this.quantity = newQty;
+        return DomainResult.success(this);
+    }
+    public DomainResult<InventoryItem> setThreshold(int newThreshold) {
+        if(newThreshold < 0)
+            return DomainResult.failure("Item threshold cannot be less than 0");
+        this.lowStockThreshold = newThreshold;
         return DomainResult.success(this);
     }
 }
