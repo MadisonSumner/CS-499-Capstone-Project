@@ -54,4 +54,8 @@ public class InventoryService {
     public void updateCategory(Category category) {
         repository.updateCategory(category);
     }
+
+    public List<InventoryItem> getItemsByCategory(long id) {
+        return repository.getItemsByCategory(id);
+    }
 }

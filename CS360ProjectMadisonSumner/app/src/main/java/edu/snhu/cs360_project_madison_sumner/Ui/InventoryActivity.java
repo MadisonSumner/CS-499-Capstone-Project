@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -36,6 +37,7 @@ public class InventoryActivity extends AppCompatActivity {
     private Button m_addButton;
     private Button m_shoppingListButton;
     private Button m_viewCategoryButton;
+    private Spinner m_categoryFilterSpinner;
 
     public List<InventoryItem> m_inventoryList;
     private InventoryRepository inventoryRepository;
@@ -62,7 +64,9 @@ public class InventoryActivity extends AppCompatActivity {
         m_addButton = findViewById(R.id.addButton);
         m_viewCategoryButton = findViewById(R.id.viewCategoryButton);
         m_shoppingListButton = findViewById(R.id.shoppingListButton);
+        m_categoryFilterSpinner = findViewById(R.id.categoryFilterSpinner);
 
+        LoadCategorySpinner();
         loadInventory();
 
         // set objects
@@ -72,6 +76,7 @@ public class InventoryActivity extends AppCompatActivity {
         smsHandler.checkSmsPermissions();
 
         //Setting the button listeners
+        SetListenerOnCategorySpinner();
         m_shoppingListButton.setOnClickListener(v -> showShoppingListDialog());
         m_viewCategoryButton.setOnClickListener(v -> {
             Intent intent = new Intent(this, CategoryActivity.class);
@@ -80,6 +85,38 @@ public class InventoryActivity extends AppCompatActivity {
         m_addButton.setOnClickListener(v -> {
             addItem();
             loadInventory();
+        });
+    }
+
+    private void LoadCategorySpinner(){
+        List<Category> categories = inventoryRepository.getAllCategories();
+        List<String> categoryNames = new ArrayList<>();
+        categoryNames.add("All"); // option to show all items
+        for (Category c : categories) {
+            categoryNames.add(c.getName());
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, categoryNames);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        m_categoryFilterSpinner.setAdapter(adapter);
+    }
+
+    private void SetListenerOnCategorySpinner(){
+        m_categoryFilterSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selected = parent.getItemAtPosition(position).toString();
+                if (selected.equals("All")) {
+                    m_inventoryList = inventoryService.getAllItems();
+                } else {
+                    m_inventoryList = inventoryService.getItemsByCategory(id);
+                }
+                refreshInventoryDisplay();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
     }
     //database call

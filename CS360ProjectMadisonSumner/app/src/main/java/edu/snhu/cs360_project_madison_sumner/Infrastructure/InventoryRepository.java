@@ -2,6 +2,7 @@ package edu.snhu.cs360_project_madison_sumner.Infrastructure;
 
 import android.content.Context;
 
+import java.util.Collections;
 import java.util.List;
 
 import edu.snhu.cs360_project_madison_sumner.Domain.Category;
@@ -68,5 +69,10 @@ public class InventoryRepository implements IInventoryRepository {
     @Override
     public void updateCategory(Category category) {
         this.inventoryDbContext.updateCategory(category);
+    }
+
+    @Override
+    public List<InventoryItem> getItemsByCategory(long id) {
+        return inventoryDbContext.getItemsByCategory(id);
     }
 }

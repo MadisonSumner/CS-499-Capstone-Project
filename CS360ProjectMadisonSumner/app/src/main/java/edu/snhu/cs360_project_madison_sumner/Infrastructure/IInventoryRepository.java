@@ -20,4 +20,6 @@ public interface IInventoryRepository {
     Category getCategory(int id);
 
     void updateCategory(Category category);
+
+    List<InventoryItem> getItemsByCategory(long id);
 }

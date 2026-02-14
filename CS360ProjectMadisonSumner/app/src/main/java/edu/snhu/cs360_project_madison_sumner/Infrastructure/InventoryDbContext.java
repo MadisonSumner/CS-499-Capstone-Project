@@ -237,6 +237,26 @@ public class InventoryDbContext extends SQLiteOpenHelper {
         return result > 0;
     }
 
+    public List<InventoryItem> getItemsByCategory(long id) {
+        List<InventoryItem> items = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = SELECT_INVENTORY_WITH_CATEGORY +
+                " WHERE i." + InventoryItemTableContract.COLUMN_CATEGORY_ID + " = ?";
+
+        Cursor cursor = db.rawQuery(query,  new String[]{String.valueOf(id)});
+
+        if (cursor.moveToFirst()) {
+            do {
+                items.add(mapCursorToInventoryItem(cursor));
+            } while (cursor.moveToNext());
+        }
+
+        cursor.close();
+        db.close();
+        return items;
+    }
+
     // --- Category Methods ---
     public boolean addCategory(String name) {
         SQLiteDatabase db = this.getWritableDatabase();
