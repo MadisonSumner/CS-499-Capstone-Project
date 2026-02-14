@@ -4,5 +4,5 @@ public final class DatabaseSchema {
     private DatabaseSchema() {}
     public static final String USER_DATABASE_NAME = "user.db";
     public static final String INVENTORY_DATABASE_NAME = "inventory.db";
-    public static final int DATABASE_VERSION = 2;
+    public static final int DATABASE_VERSION = 3;
 }

@@ -1,5 +1,6 @@
 package edu.snhu.cs360_project_madison_sumner.Ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
@@ -29,11 +30,13 @@ import edu.snhu.cs360_project_madison_sumner.R;
 public class InventoryActivity extends AppCompatActivity {
     private LinearLayout m_itemContainer;
     private Button m_addButton;
-    public List<InventoryItem> m_inventoryList;
+    private Button m_shoppingListButton;
+    private Button m_viewCategoryButton;
 
+    public List<InventoryItem> m_inventoryList;
     private InventoryRepository inventoryRepository;
     private InventoryService inventoryService;
-    private Button m_shoppingListButton;
+
     private SmsHandler smsHandler;
 
     @Override
@@ -50,9 +53,11 @@ public class InventoryActivity extends AppCompatActivity {
         inventoryRepository = new InventoryRepository(this);
         inventoryService = new InventoryService(inventoryRepository);
 
-
+        //Get all field within the layout
         m_itemContainer = findViewById(R.id.itemContainer);
         m_addButton = findViewById(R.id.addButton);
+        m_viewCategoryButton = findViewById(R.id.viewCategoryButton);
+        m_shoppingListButton = findViewById(R.id.shoppingListButton);
 
         loadInventory();
 
@@ -62,10 +67,12 @@ public class InventoryActivity extends AppCompatActivity {
         // Prompt for SMS permission immediately after login
         smsHandler.checkSmsPermissions();
 
-        //Set up Shopping List Button
-        m_shoppingListButton = findViewById(R.id.shoppingListButton);
+        //Setting the button listeners
         m_shoppingListButton.setOnClickListener(v -> showShoppingListDialog());
-
+        m_viewCategoryButton.setOnClickListener(v -> {
+            Intent intent = new Intent(this, CategoryActivity.class);
+            startActivity(intent);
+        });
         m_addButton.setOnClickListener(v -> {
             addItem();
             loadInventory();
