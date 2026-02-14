@@ -4,9 +4,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -17,9 +19,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import edu.snhu.cs360_project_madison_sumner.Application.InventoryService;
+import edu.snhu.cs360_project_madison_sumner.Domain.Category;
 import edu.snhu.cs360_project_madison_sumner.Domain.DomainResult;
 import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
 import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItemFactory;
@@ -183,6 +187,25 @@ public class InventoryActivity extends AppCompatActivity {
         thresholdInput.setText(String.valueOf(item.getLowStockThreshold()));
         layout.addView(thresholdInput);
 
+        // --- Category Dropdown (Spinner) ---
+        Spinner categorySpinner = new Spinner(this);
+        List<Category> categories = inventoryRepository.getAllCategories(); // get all categories
+        List<String> categoryNames = new ArrayList<>();
+        int selectedIndex = 0;
+        for (int i = 0; i < categories.size(); i++) {
+            Category c = categories.get(i);
+            categoryNames.add(c.getName());
+            if (c.getId() == item.getCategory().getId()) {
+                selectedIndex = i; // preselect current category
+            }
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, categoryNames);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        categorySpinner.setAdapter(adapter);
+        categorySpinner.setSelection(selectedIndex);
+        layout.addView(categorySpinner);
+
         builder.setView(layout);
 
         // Buttons
@@ -190,6 +213,8 @@ public class InventoryActivity extends AppCompatActivity {
             String newName = nameInput.getText().toString().trim();
             String qtyStr = qtyInput.getText().toString().trim();
             String thresholdStr = thresholdInput.getText().toString().trim();
+            int selectedCategoryIndex = categorySpinner.getSelectedItemPosition();
+            Category selectedCategory = categories.get(selectedCategoryIndex);
 
             if (newName.isEmpty() || qtyStr.isEmpty() || thresholdStr.isEmpty()) {
                 Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
@@ -210,6 +235,7 @@ public class InventoryActivity extends AppCompatActivity {
             DomainResult<InventoryItem> nameResult = item.setName(newName);
             DomainResult<InventoryItem> qtyResult = item.setQuantity(newQty);
             DomainResult<InventoryItem> thresholdResult = item.setThreshold(newThreshold);
+            item.setCategory(selectedCategory); // update category
 
             if (!nameResult.isSuccess()) {
                 Toast.makeText(this, nameResult.getErrorMessage(), Toast.LENGTH_SHORT).show();
@@ -231,6 +257,8 @@ public class InventoryActivity extends AppCompatActivity {
         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
         builder.show();
     }
+
+
 
     private void showShoppingListDialog() {
         List<InventoryItem> shoppingList = inventoryService.getShoppingList();
