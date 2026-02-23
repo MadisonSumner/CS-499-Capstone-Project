@@ -1,16 +1,28 @@
 package edu.snhu.cs360_project_madison_sumner.Domain;
 
+import java.time.LocalDate;
+
 public class InventoryItem extends Model{
     private String name;
     private int quantity;
     private int lowStockThreshold;
-    public InventoryItem(int id, String name, int quantity, String createdAt, int lowStockThreshold){
+
+    private Category category;
+    private static final Category DEFAULT_CATEGORY = new Category(1, "NOT FOUND", LocalDate.now().toString());
+    public InventoryItem(int id, String name, int quantity, String createdAt, int lowStockThreshold) {
+        this(id, name, quantity, createdAt, lowStockThreshold, DEFAULT_CATEGORY);
+    }
+    public InventoryItem(int id, String name, int quantity, String createdAt, int lowStockThreshold, Category category){
         this.id = id;
         this.name = name;
         this.quantity = quantity;
         this.createdAt = createdAt;
         this.lowStockThreshold = lowStockThreshold;
+        this.category = category;
     }
+
+    public Category getCategory() { return category; }
+    public InventoryItem setCategory(Category category) { this.category = category; return this; }
 
     public String getName() {
         return this.name;

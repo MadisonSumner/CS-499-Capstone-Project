@@ -3,6 +3,7 @@ package edu.snhu.cs360_project_madison_sumner.Application;
 import java.util.Collections;
 import java.util.List;
 
+import edu.snhu.cs360_project_madison_sumner.Domain.Category;
 import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
 import edu.snhu.cs360_project_madison_sumner.Domain.ShoppingListService;
 import edu.snhu.cs360_project_madison_sumner.Infrastructure.IInventoryRepository;
@@ -35,5 +36,26 @@ public class InventoryService {
 
     public List<InventoryItem> getShoppingList() {
         return shoppingListService.getShoppingList();
+    }
+
+    public List<Category> getAllCategories() {
+        return repository.getAllCategories();
+    }
+
+    public void addCategory(Category category){
+        repository.addCategory(category);
+    }
+
+    public Category getCategory(int id) {
+        return
+                repository.getCategory(id);
+    }
+
+    public void updateCategory(Category category) {
+        repository.updateCategory(category);
+    }
+
+    public List<InventoryItem> getItemsByCategory(long id) {
+        return repository.getItemsByCategory(id);
     }
 }
