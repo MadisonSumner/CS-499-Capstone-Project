@@ -74,13 +74,6 @@ public class CategoryActivity extends AppCompatActivity {
             editButton.setText("Edit");
             editButton.setOnClickListener(v -> showEditDialog(category));
 
-//            Button deleteButton = new Button(this);
-//            deleteButton.setText("Delete");
-//            deleteButton.setOnClickListener(v -> {
-//                inventoryService.deleteCategory(category.getId()); // you’d need to implement delete
-//                loadCategories();
-//            });
-
             row.addView(nameView);
             row.addView(editButton);
 //            row.addView(deleteButton);
