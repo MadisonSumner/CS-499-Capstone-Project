@@ -9,7 +9,7 @@ public class UserDbContext extends SQLiteOpenHelper {
     public UserDbContext(Context context) {
         super(
                 context,
-                DatabaseSchema.DATABASE_NAME,
+                DatabaseSchema.USER_DATABASE_NAME,
                 null,
                 DatabaseSchema.DATABASE_VERSION
         );

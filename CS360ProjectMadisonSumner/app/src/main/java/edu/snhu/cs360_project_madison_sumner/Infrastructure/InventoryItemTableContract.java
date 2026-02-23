@@ -7,4 +7,5 @@ public final class InventoryItemTableContract {
     public static final String COLUMN_ITEM_NAME = "name";
     public static final String COLUMN_ITEM_QUANTITY = "quantity";
     public static final String COLUMN_ITEM_CREATED_AT = "created_at";
+    public static final String COLUMN_LOW_STOCK_THRESHOLD = "low_stock_threshold";
 }

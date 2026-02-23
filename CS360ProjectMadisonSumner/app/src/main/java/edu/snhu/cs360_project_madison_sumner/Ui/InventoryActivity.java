@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.util.List;
 
+import edu.snhu.cs360_project_madison_sumner.Application.InventoryService;
 import edu.snhu.cs360_project_madison_sumner.Domain.DomainResult;
 import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItem;
 import edu.snhu.cs360_project_madison_sumner.Domain.InventoryItemFactory;
@@ -31,7 +32,8 @@ public class InventoryActivity extends AppCompatActivity {
     public List<InventoryItem> m_inventoryList;
 
     private InventoryRepository inventoryRepository;
-
+    private InventoryService inventoryService;
+    private Button m_shoppingListButton;
     private SmsHandler smsHandler;
 
     @Override
@@ -46,6 +48,8 @@ public class InventoryActivity extends AppCompatActivity {
         });
         //make database
         inventoryRepository = new InventoryRepository(this);
+        inventoryService = new InventoryService(inventoryRepository);
+
 
         m_itemContainer = findViewById(R.id.itemContainer);
         m_addButton = findViewById(R.id.addButton);
@@ -58,19 +62,23 @@ public class InventoryActivity extends AppCompatActivity {
         // Prompt for SMS permission immediately after login
         smsHandler.checkSmsPermissions();
 
+        //Set up Shopping List Button
+        m_shoppingListButton = findViewById(R.id.shoppingListButton);
+        m_shoppingListButton.setOnClickListener(v -> showShoppingListDialog());
+
         m_addButton.setOnClickListener(v -> {
             addItem();
-            refreshInventoryDisplay();
+            loadInventory();
         });
     }
     //database call
     private void loadInventory(){
-        m_inventoryList = inventoryRepository.getAllItems();
+        m_inventoryList = inventoryService.getAllItems();
         refreshInventoryDisplay();
     }
     //database call
     private void addItem(){
-        inventoryRepository.addItem(
+        inventoryService.addItem(
                 InventoryItemFactory.create("New Item", 1)
         );
     }
@@ -161,29 +169,40 @@ public class InventoryActivity extends AppCompatActivity {
         qtyInput.setText(String.valueOf(item.getQuantity()));
         layout.addView(qtyInput);
 
+        // Input for threshold
+        EditText thresholdInput = new EditText(this);
+        thresholdInput.setHint("Low stock threshold");
+        thresholdInput.setInputType(InputType.TYPE_CLASS_NUMBER);
+        thresholdInput.setText(String.valueOf(item.getLowStockThreshold()));
+        layout.addView(thresholdInput);
+
         builder.setView(layout);
 
         // Buttons
         builder.setPositiveButton("Save", (dialog, which) -> {
             String newName = nameInput.getText().toString().trim();
             String qtyStr = qtyInput.getText().toString().trim();
+            String thresholdStr = thresholdInput.getText().toString().trim();
 
-            if (newName.isEmpty() || qtyStr.isEmpty()) {
+            if (newName.isEmpty() || qtyStr.isEmpty() || thresholdStr.isEmpty()) {
                 Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
                 return;
             }
 
             int newQty;
+            int newThreshold;
             try {
                 newQty = Integer.parseInt(qtyStr);
+                newThreshold = Integer.parseInt(thresholdStr);
             } catch (NumberFormatException e) {
-                Toast.makeText(this, "Quantity must be a number", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Quantity and Threshold must be a number", Toast.LENGTH_SHORT).show();
                 return;
             }
 
             // --- Domain validation & update ---
             DomainResult<InventoryItem> nameResult = item.setName(newName);
             DomainResult<InventoryItem> qtyResult = item.setQuantity(newQty);
+            DomainResult<InventoryItem> thresholdResult = item.setThreshold(newThreshold);
 
             if (!nameResult.isSuccess()) {
                 Toast.makeText(this, nameResult.getErrorMessage(), Toast.LENGTH_SHORT).show();
@@ -198,12 +217,41 @@ public class InventoryActivity extends AppCompatActivity {
             Toast.makeText(this, "Item Updated", Toast.LENGTH_SHORT).show();
 
             // --- Persist and refresh UI ---
-            inventoryRepository.updateItem(item);
+            inventoryService.updateItem(item);
             loadInventory();
         });
 
         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
         builder.show();
     }
+
+    private void showShoppingListDialog() {
+        List<InventoryItem> shoppingList = inventoryService.getShoppingList();
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Shopping List");
+
+        if (shoppingList.isEmpty()) {
+            builder.setMessage("No items need restocking");
+        } else {
+            StringBuilder message = new StringBuilder();
+
+            for (InventoryItem item : shoppingList) {
+                message.append("• ")
+                        .append(item.getName())
+                        .append(" (Qty: ")
+                        .append(item.getQuantity())
+                        .append(", Threshold: ")
+                        .append(item.getLowStockThreshold())
+                        .append(")\n");
+            }
+
+            builder.setMessage(message.toString());
+        }
+
+        builder.setPositiveButton("Close", (dialog, which) -> dialog.dismiss());
+        builder.show();
+    }
+
 }
 
